@@ -128,6 +128,17 @@ public class GlyphLayoutFontManager {
     }
 
     /**
+     * Returns the cached AWT font for the given baseFont
+     * Used for testing
+     *
+     * @param baseFont base font
+     * @return the AWT-Font for the given baseFont
+     */
+    public Font getCachedAwtFont(BaseFont baseFont) {
+        return awtFontMap.get(baseFont);
+    }
+
+    /**
      * Loads OpenPdf font and AWT font from path with alias Sets textAttributes for AWT font
      *
      * @param inputStream inputStream or font
