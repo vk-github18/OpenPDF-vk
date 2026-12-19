@@ -49,10 +49,14 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.FontFactory;
 import org.openpdf.text.error_messages.MessageLocalization;
@@ -148,9 +152,8 @@ public class GlyphLayoutFontManager {
     public org.openpdf.text.Font loadFont(String name, InputStream inputStream, float fontSize,
             FontOptions fontOptions) throws FontLoadException {
 
-        if (inputStream == null) {
-            Objects.requireNonNull(inputStream, "inputStream is null for " + name);
-        }
+        Objects.requireNonNull(inputStream, "inputStream is null for " + name);
+
         if (!(name.toLowerCase().endsWith(".ttf")
                 || name.toLowerCase().endsWith(".otf")
                 || name.toLowerCase().contains(".ttc,"))) {
@@ -335,15 +338,97 @@ public class GlyphLayoutFontManager {
      */
     protected void loadAwtFontFromInputStream(Map<TextAttribute, Object> textAttributes, InputStream inputStream,
             BaseFont baseFont) throws FontFormatException, IOException {
-        Font awtFont;
-        awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream);
-        if (awtFont != null) {
-            if (textAttributes != null && !textAttributes.isEmpty()) {
-                awtFont = awtFont.deriveFont(textAttributes);
-            }
-            awtFontMap.put(baseFont, awtFont);
+
+        byte[] fontBytes = inputStream.readAllBytes();
+        try (ByteArrayInputStream bais = new ByteArrayInputStream(fontBytes)) {
+            String key = fontKey(fontBytes);
+            Font derivedAwtFont = getOrCreateAwtFont(textAttributes, bais, key);
+            awtFontMap.put(baseFont, derivedAwtFont);
         }
     }
+
+    /**
+     * Create a key for the font
+     * @param fontBytes bytes of font
+     * @return key for cache
+     *
+     * Created with Copilot
+     */
+    protected static String fontKey(byte[] fontBytes)
+    {
+        byte[] digest = null;
+        try {
+            digest = MessageDigest.getInstance("SHA-256").digest(fontBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+        StringBuilder key = new StringBuilder(digest.length * 2);
+
+        for (byte b : digest)
+        {
+            key.append(String.format("%02x", b & 0xff));
+        }
+        return key.toString();
+    }
+
+    /**
+     * Returns a string for attributes, usable as key
+     *
+     * @return string for attributes
+     * Created with GitHub Copilot
+     */
+    public String getAttributeString(Map<TextAttribute, Object> textAttributes)
+    {
+        Objects.requireNonNull(textAttributes);
+        return textAttributes.entrySet().stream()
+                .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining("-", "-", "-"));
+    }
+
+
+    /**
+     * Get AWT font from cache or create a new font object, and put this into the cache
+     * @param inputStream input stream of the font
+     * @param key key for cache
+     * @param textAttributes options for the font, like ligature or kerning
+     * @return AWT font
+     * @throws IOException if an i/o error occurs
+     * @throws FontFormatException if the font format is wrong
+     */
+    protected Font getOrCreateAwtFont(Map<TextAttribute, Object> textAttributes, InputStream inputStream, String key)
+            throws IOException, FontFormatException
+    {
+        AwtFontCache awtFontCache = AwtFontCache.getInstance();
+        boolean fontHasAttributes = textAttributes != null && !textAttributes.isEmpty();
+        String keyWithAttributes = fontHasAttributes ?
+                key + "-" + getAttributeString(textAttributes) :
+                key;
+
+        synchronized (awtFontCache)
+        {
+            // first lookup with attributes
+            Font awtFont = awtFontCache.get(keyWithAttributes);
+            if (awtFont == null) {
+                // second lookup without attributes, if there are any attributes
+                if (fontHasAttributes) {
+                    awtFont = awtFontCache.get(key);
+                }
+                if (awtFont == null)
+                {
+                    awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream);
+                    awtFontCache.put(key, awtFont);
+                }
+                if (fontHasAttributes) {
+                    // if there are attributes, we derive the font and put the derived font also into the cache
+                    awtFont = awtFont.deriveFont(textAttributes);
+                    awtFontCache.put(keyWithAttributes, awtFont);
+                }
+            }
+            return awtFont;
+        }
+    }
+
 
     /**
      * Enum to control font caching
