@@ -339,6 +339,29 @@ public class GlyphLayoutFontManager {
     }
 
     /**
+     * Create a key for the font
+     *
+     * @param fontBytes bytes of font
+     * @return key for cache
+     * <p>
+     * Created with Copilot
+     */
+    protected static String fontKey(byte[] fontBytes) {
+        byte[] digest = null;
+        try {
+            digest = MessageDigest.getInstance("SHA-256").digest(fontBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+        StringBuilder key = new StringBuilder(digest.length * 2);
+
+        for (byte b : digest) {
+            key.append(String.format("%02x", b & 0xff));
+        }
+        return key.toString();
+    }
+
+    /**
      * Creates an AWT font from an input stream
      *
      * @param textAttributes text attributes
@@ -359,37 +382,11 @@ public class GlyphLayoutFontManager {
     }
 
     /**
-     * Create a key for the font
-     * @param fontBytes bytes of font
-     * @return key for cache
-     *
-     * Created with Copilot
-     */
-    protected static String fontKey(byte[] fontBytes)
-    {
-        byte[] digest = null;
-        try {
-            digest = MessageDigest.getInstance("SHA-256").digest(fontBytes);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-        StringBuilder key = new StringBuilder(digest.length * 2);
-
-        for (byte b : digest)
-        {
-            key.append(String.format("%02x", b & 0xff));
-        }
-        return key.toString();
-    }
-
-    /**
      * Returns a string for attributes, usable as key
      *
-     * @return string for attributes
-     * Created with GitHub Copilot
+     * @return string for attributes Created with GitHub Copilot
      */
-    public String getAttributeString(Map<TextAttribute, Object> textAttributes)
-    {
+    public String getAttributeString(Map<TextAttribute, Object> textAttributes) {
         Objects.requireNonNull(textAttributes);
         return textAttributes.entrySet().stream()
                 .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
@@ -400,24 +397,23 @@ public class GlyphLayoutFontManager {
 
     /**
      * Get AWT font from cache or create a new font object, and put this into the cache
-     * @param inputStream input stream of the font
-     * @param key key for cache
+     *
+     * @param inputStream    input stream of the font
+     * @param key            key for cache
      * @param textAttributes options for the font, like ligature or kerning
      * @return AWT font
-     * @throws IOException if an i/o error occurs
+     * @throws IOException         if an i/o error occurs
      * @throws FontFormatException if the font format is wrong
      */
     protected Font getOrCreateAwtFont(Map<TextAttribute, Object> textAttributes, InputStream inputStream, String key)
-            throws IOException, FontFormatException
-    {
+            throws IOException, FontFormatException {
         AwtFontCache awtFontCache = AwtFontCache.getInstance();
         boolean fontHasAttributes = textAttributes != null && !textAttributes.isEmpty();
         String keyWithAttributes = fontHasAttributes ?
                 key + "-" + getAttributeString(textAttributes) :
                 key;
 
-        synchronized (awtFontCache)
-        {
+        synchronized (awtFontCache) {
             // first lookup with attributes
             Font awtFont = awtFontCache.get(keyWithAttributes);
             if (awtFont == null) {
@@ -425,8 +421,8 @@ public class GlyphLayoutFontManager {
                 if (fontHasAttributes) {
                     awtFont = awtFontCache.get(key);
                 }
-                if (awtFont == null)
-                {
+                // not found, has to be created
+                if (awtFont == null) {
                     awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream);
                     awtFontCache.put(key, awtFont);
                 }
@@ -439,7 +435,6 @@ public class GlyphLayoutFontManager {
             return awtFont;
         }
     }
-
 
     /**
      * Enum to control font caching
