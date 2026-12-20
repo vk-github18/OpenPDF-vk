@@ -128,13 +128,13 @@ public class GlyphLayoutFontManager {
     }
 
     /**
-     * Returns the cached AWT font for the given baseFont
+     * Returns the AWT font for the given baseFont
      * Used for testing
      *
      * @param baseFont base font
      * @return the AWT-Font for the given baseFont
      */
-    public Font getCachedAwtFont(BaseFont baseFont) {
+    public Font getAwtFont(BaseFont baseFont) {
         return awtFontMap.get(baseFont);
     }
 

@@ -81,7 +81,7 @@ class GlyphLayoutAwtFontCacheTest {
 
             try (InputStream fontStream = GlyphLayoutAwtFontCacheTest.class.getResourceAsStream(fontPath)) {
                 org.openpdf.text.Font font = fontManager.loadFont(fontName, fontStream, fontSize);
-                awtFonts[i] = fontManager.getCachedAwtFont(font.getBaseFont());
+                awtFonts[i] = fontManager.getAwtFont(font.getBaseFont());
             }
         }
         assertSame(awtFonts[0], awtFonts[1], "Equal fonts are not identical, cache is not working");
@@ -109,7 +109,7 @@ class GlyphLayoutAwtFontCacheTest {
             GlyphLayoutFontManager fontManager = new GlyphLayoutFontManager();
             try (InputStream fontStream = GlyphLayoutAwtFontCacheTest.class.getResourceAsStream(fontPaths[i % 2])) {
                 org.openpdf.text.Font font = fontManager.loadFont(fontPaths[i % 2], fontStream, fontSize);
-                awtFonts[i] = fontManager.getCachedAwtFont(font.getBaseFont());
+                awtFonts[i] = fontManager.getAwtFont(font.getBaseFont());
             }
         }
         assertNotSame(awtFonts[0], awtFonts[1], "Different fonts are identical, cache is not working");
@@ -150,7 +150,7 @@ class GlyphLayoutAwtFontCacheTest {
 
             try (InputStream fontStream = GlyphLayoutAwtFontCacheTest.class.getResourceAsStream(fontPath)) {
                 org.openpdf.text.Font font = fontManager.loadFont(fontName, fontStream, fontSize, fontOptions[i]);
-                awtFonts[i] = fontManager.getCachedAwtFont(font.getBaseFont());
+                awtFonts[i] = fontManager.getAwtFont(font.getBaseFont());
             }
             if (i > 0) {
                 if (i % 2 == 1) {
