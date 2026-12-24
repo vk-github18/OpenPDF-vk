@@ -862,6 +862,7 @@ public class PdfWriter extends DocWriter implements
             throws DocumentException {
         PdfDocument pdf = createPdfDocument(document);
 
+        document.setPdfDocument(pdf);
         document.addDocListener(pdf);
 
         PdfWriter writer = new PdfWriter(pdf, os);

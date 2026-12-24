@@ -52,6 +52,7 @@ package org.openpdf.text;
 import org.openpdf.text.error_messages.MessageLocalization;
 import org.openpdf.text.pdf.GlyphLayoutManager;
 import org.openpdf.text.pdf.PdfDate;
+import org.openpdf.text.pdf.PdfDocument;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
@@ -143,6 +144,10 @@ public class Document implements DocListener {
      */
     private GlyphLayoutManager glyphLayoutManager;
 
+    /**
+     * The PDF document
+     */
+    protected PdfDocument pdfDocument;
     /**
      * Is the document open or not?
      */
@@ -242,6 +247,9 @@ public class Document implements DocListener {
             setGlyphSubstitutionEnabled(false); // Use either glyph substitution or GlyphLayoutManager, not both.
         }
         this.glyphLayoutManager = glyphLayoutManager;
+        if (pdfDocument != null) {
+            pdfDocument.setGlyphLayoutManager(glyphLayoutManager);
+        }
         return this;
     }
 
@@ -1089,5 +1097,13 @@ public class Document implements DocListener {
      */
     public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
         this.textRenderingOptions = textRenderingOptions == null ? new TextRenderingOptions() : textRenderingOptions;
+    }
+
+    /**
+     * Sets the PDF document
+     * @param pdf pdf document
+     */
+    public void setPdfDocument(PdfDocument pdf) {
+        this.pdfDocument = pdf;
     }
 }
