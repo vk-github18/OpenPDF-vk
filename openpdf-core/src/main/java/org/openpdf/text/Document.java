@@ -1097,6 +1097,9 @@ public class Document implements DocListener {
      */
     public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
         this.textRenderingOptions = textRenderingOptions == null ? new TextRenderingOptions() : textRenderingOptions;
+        if (pdfDocument != null) {
+            pdfDocument.setTextRenderingOptions(this.textRenderingOptions);
+        }
     }
 
     /**
