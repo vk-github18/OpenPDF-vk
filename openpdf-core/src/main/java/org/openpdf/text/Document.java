@@ -227,6 +227,11 @@ public class Document implements DocListener {
     TextRenderingOptions textRenderingOptions = new TextRenderingOptions();
 
     /**
+     * Is set true after PdfWriter#getInstance has been called
+     */
+    private boolean pdfWriterGetInstanceHasBeenCalled;
+
+    /**
      * Get the glyphLayoutManager
      *
      * @return glyphLayoutManager or null
@@ -247,8 +252,9 @@ public class Document implements DocListener {
             setGlyphSubstitutionEnabled(false); // Use either glyph substitution or GlyphLayoutManager, not both.
         }
         this.glyphLayoutManager = glyphLayoutManager;
-        if (pdfDocument != null) {
-            pdfDocument.setGlyphLayoutManager(glyphLayoutManager);
+        if (pdfWriterGetInstanceHasBeenCalled) {
+            throw new IllegalStateException("Document#setGlyphLayoutManager has to be called before "
+                    + "PdfWriter#getInstance");
         }
         return this;
     }
@@ -1097,8 +1103,9 @@ public class Document implements DocListener {
      */
     public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
         this.textRenderingOptions = textRenderingOptions == null ? new TextRenderingOptions() : textRenderingOptions;
-        if (pdfDocument != null) {
-            pdfDocument.setTextRenderingOptions(this.textRenderingOptions);
+        if (pdfWriterGetInstanceHasBeenCalled) {
+            throw new IllegalStateException("Document#setTextRenderingOptions has to be called before "
+                    + "PdfWriter#getInstance");
         }
     }
 
@@ -1108,5 +1115,13 @@ public class Document implements DocListener {
      */
     public void setPdfDocument(PdfDocument pdf) {
         this.pdfDocument = pdf;
+    }
+
+    /**
+     * Is set true, when PdfWriter#getInstance has been called
+     * @param b true, if getInstance has been called
+     */
+    public void setPdfWriterGetInstanceHasBeenCalled(boolean b) {
+        pdfWriterGetInstanceHasBeenCalled = true;
     }
 }

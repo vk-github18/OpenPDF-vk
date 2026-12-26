@@ -868,6 +868,7 @@ public class PdfWriter extends DocWriter implements
         PdfWriter writer = new PdfWriter(pdf, os);
         pdf.addWriter(writer);
 
+        document.setPdfWriterGetInstanceHasBeenCalled(true);
         return writer;
     }
 
