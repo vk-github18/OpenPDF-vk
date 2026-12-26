@@ -248,15 +248,25 @@ public class Document implements DocListener {
      * @return
      */
     public Document setGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
+        internalSetGlyphLayoutManager(glyphLayoutManager);
+        return this;
+    }
+
+    /**
+     * Set the glyphLayoutManager,
+     * internal method for DocListener
+     *
+     * @param glyphLayoutManager
+     * @return
+     */
+    public void internalSetGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
         if (glyphLayoutManager != null) {
             setGlyphSubstitutionEnabled(false); // Use either glyph substitution or GlyphLayoutManager, not both.
         }
         this.glyphLayoutManager = glyphLayoutManager;
-        if (pdfWriterGetInstanceHasBeenCalled) {
-            throw new IllegalStateException("Document#setGlyphLayoutManager has to be called before "
-                    + "PdfWriter#getInstance");
+        for (DocListener listener : listeners) {
+            listener.internalSetGlyphLayoutManager(glyphLayoutManager);
         }
-        return this;
     }
 
     /**
@@ -1103,25 +1113,8 @@ public class Document implements DocListener {
      */
     public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
         this.textRenderingOptions = textRenderingOptions == null ? new TextRenderingOptions() : textRenderingOptions;
-        if (pdfWriterGetInstanceHasBeenCalled) {
-            throw new IllegalStateException("Document#setTextRenderingOptions has to be called before "
-                    + "PdfWriter#getInstance");
+        for (DocListener listener : listeners) {
+            listener.setTextRenderingOptions(textRenderingOptions);
         }
-    }
-
-    /**
-     * Sets the PDF document
-     * @param pdf pdf document
-     */
-    public void setPdfDocument(PdfDocument pdf) {
-        this.pdfDocument = pdf;
-    }
-
-    /**
-     * Is set true, when PdfWriter#getInstance has been called
-     * @param b true, if getInstance has been called
-     */
-    public void setPdfWriterGetInstanceHasBeenCalled(boolean b) {
-        pdfWriterGetInstanceHasBeenCalled = true;
     }
 }

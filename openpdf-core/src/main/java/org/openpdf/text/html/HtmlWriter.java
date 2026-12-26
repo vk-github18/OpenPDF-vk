@@ -77,7 +77,9 @@ import org.openpdf.text.Row;
 import org.openpdf.text.Section;
 import org.openpdf.text.SimpleTable;
 import org.openpdf.text.Table;
+import org.openpdf.text.TextRenderingOptions;
 import org.openpdf.text.pdf.BaseFont;
+import org.openpdf.text.pdf.GlyphLayoutManager;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPRow;
 import org.openpdf.text.pdf.PdfPTable;
@@ -627,6 +629,16 @@ public class HtmlWriter extends DocWriter {
     @Override
     public void setFooter(HeaderFooter footer) {
         this.footer = footer;
+    }
+
+    @Override
+    public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
+        // no op
+    }
+
+    @Override
+    public void internalSetGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
+        // no op
     }
 
     /**

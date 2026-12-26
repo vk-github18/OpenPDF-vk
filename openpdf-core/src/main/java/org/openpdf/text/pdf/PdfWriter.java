@@ -59,6 +59,7 @@ import org.openpdf.text.ImgJBIG2;
 import org.openpdf.text.ImgWMF;
 import org.openpdf.text.Rectangle;
 import org.openpdf.text.Table;
+import org.openpdf.text.TextRenderingOptions;
 import org.openpdf.text.error_messages.MessageLocalization;
 import org.openpdf.text.pdf.codec.BrotliFilter;
 import org.openpdf.text.pdf.collection.PdfCollection;
@@ -842,10 +843,6 @@ public class PdfWriter extends DocWriter implements
     
     public static PdfDocument createPdfDocument(Document document) {
         PdfDocument pdf = new PdfDocument();
-
-        pdf.setTextRenderingOptions(document.getTextRenderingOptions());
-        pdf.setGlyphLayoutManager(document.getGlyphLayoutManager());
-
         return pdf;
     }
 
@@ -862,13 +859,11 @@ public class PdfWriter extends DocWriter implements
             throws DocumentException {
         PdfDocument pdf = createPdfDocument(document);
 
-        document.setPdfDocument(pdf);
         document.addDocListener(pdf);
 
         PdfWriter writer = new PdfWriter(pdf, os);
         pdf.addWriter(writer);
 
-        document.setPdfWriterGetInstanceHasBeenCalled(true);
         return writer;
     }
 
@@ -1479,6 +1474,11 @@ public class PdfWriter extends DocWriter implements
                 throw new ExceptionConverter(ioe);
             }
         }
+    }
+
+    @Override
+    public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
+        pdf.setTextRenderingOptions(textRenderingOptions);
     }
 
     /**
@@ -3559,8 +3559,8 @@ public class PdfWriter extends DocWriter implements
         this.rgbTransparencyBlending = rgbTransparencyBlending;
     }
 
-    public void setGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
-        this.pdf.setGlyphLayoutManager(glyphLayoutManager);
+    public void internalSetGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
+        this.pdf.internalSetGlyphLayoutManager(glyphLayoutManager);
     }
 
     /**

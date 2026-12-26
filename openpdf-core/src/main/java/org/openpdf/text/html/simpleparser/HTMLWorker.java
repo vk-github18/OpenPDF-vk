@@ -66,8 +66,10 @@ import org.openpdf.text.Paragraph;
 import org.openpdf.text.Phrase;
 import org.openpdf.text.Rectangle;
 import org.openpdf.text.TextElementArray;
+import org.openpdf.text.TextRenderingOptions;
 import org.openpdf.text.html.HtmlTags;
 import org.openpdf.text.html.Markup;
+import org.openpdf.text.pdf.GlyphLayoutManager;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
 import org.openpdf.text.pdf.draw.LineSeparator;
@@ -804,6 +806,16 @@ public class HTMLWorker implements SimpleXMLDocHandler, DocListener {
     }
 
     public void resetFooter() {
+    }
+
+    @Override
+    public void setTextRenderingOptions(TextRenderingOptions textRenderingOptions) {
+
+    }
+
+    @Override
+    public void internalSetGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager) {
+
     }
 
     public void resetHeader() {

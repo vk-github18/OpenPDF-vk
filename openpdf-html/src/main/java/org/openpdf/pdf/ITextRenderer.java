@@ -525,7 +525,7 @@ public class ITextRenderer {
         }
 
         if (glyphLayoutManager != null) {
-            writer.setGlyphLayoutManager(glyphLayoutManager);
+            writer.internalSetGlyphLayoutManager(glyphLayoutManager);
         }
 
         _pdfDoc = doc;

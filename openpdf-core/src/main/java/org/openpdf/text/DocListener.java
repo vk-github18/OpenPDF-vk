@@ -49,6 +49,8 @@
 
 package org.openpdf.text;
 
+import org.openpdf.text.pdf.GlyphLayoutManager;
+
 /**
  * A class that implements <CODE>DocListener</CODE> will perform some actions when some actions are performed on a
  * <CODE>Document</CODE>.
@@ -166,4 +168,7 @@ public interface DocListener extends ElementListener, AutoCloseable {
 
     void resetFooter(); // [L12]
 
+    void setTextRenderingOptions(TextRenderingOptions textRenderingOptions);
+
+    void internalSetGlyphLayoutManager(GlyphLayoutManager glyphLayoutManager);
 }
