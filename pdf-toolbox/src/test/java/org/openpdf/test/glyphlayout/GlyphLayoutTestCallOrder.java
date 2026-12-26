@@ -40,27 +40,19 @@
 
 package org.openpdf.test.glyphlayout;
 
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
-import org.openpdf.text.Font;
 import org.openpdf.text.TextRenderingOptions;
-import org.openpdf.text.pdf.GlyphLayoutFontManager;
 import org.openpdf.text.pdf.GlyphLayoutFontManager.FontLoadException;
 import org.openpdf.text.pdf.GlyphLayoutManager;
 import org.openpdf.text.pdf.PdfWriter;
 
 /**
- * Test of Order of calls
+ * Test order of calls
  *
  * @author Volker Kunert
  */
@@ -85,9 +77,9 @@ class GlyphLayoutTestCallOrder {
             document.add(new Chunk("Test order of calls", sansFont));
         }
     }
+
     /**
-     * Test that an exception is thrown, when document.setGlyphLayoutManager is
-     * called after PdfWriter.getInstance
+     * Test that an exception is thrown, when document.setGlyphLayoutManager is called after PdfWriter.getInstance
      */
     @Test
     void testOrderGetInstanceBeforeSetGlyphLayoutManager() throws FontLoadException {
@@ -98,20 +90,18 @@ class GlyphLayoutTestCallOrder {
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-        IllegalStateException exception =
-                Assertions.assertThrows(IllegalStateException.class, () -> {
-                    try (Document document = new Document().setGlyphLayoutManager(glyphLayoutManager)) {
-                        PdfWriter writer = PdfWriter.getInstance(document, baos);
-                        document.setGlyphLayoutManager(glyphLayoutManager);
-                        document.open();
-                        document.add(new Chunk("Test order of calls", sansFont));
-                    }
-                });
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            try (Document document = new Document().setGlyphLayoutManager(glyphLayoutManager)) {
+                PdfWriter writer = PdfWriter.getInstance(document, baos);
+                document.setGlyphLayoutManager(glyphLayoutManager);
+                document.open();
+                document.add(new Chunk("Test order of calls", sansFont));
+            }
+        });
     }
 
     /**
-     * Test that an exception is thrown, when document.setTextRenderingOptions is
-     * called after PdfWriter.getInstance
+     * Test that an exception is thrown, when document.setTextRenderingOptions is called after PdfWriter.getInstance
      */
     @Test
     void testOrderGetInstanceBeforeSetTextRenderingOptionsOK() {
@@ -119,31 +109,30 @@ class GlyphLayoutTestCallOrder {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
         Assertions.assertDoesNotThrow(() -> {
-                    try (Document document = new Document()) {
-                        document.setTextRenderingOptions(new TextRenderingOptions());
-                        PdfWriter writer = PdfWriter.getInstance(document, baos);
-                        document.open();
-                        document.add(new Chunk("Test order of calls"));
-                    }
-                });
+            try (Document document = new Document()) {
+                document.setTextRenderingOptions(new TextRenderingOptions());
+                PdfWriter writer = PdfWriter.getInstance(document, baos);
+                document.open();
+                document.add(new Chunk("Test order of calls"));
+            }
+        });
     }
+
     /**
-     * Test that an exception is thrown, when document.setTextRenderingOptions is
-     * called after PdfWriter.getInstance
+     * Test that an exception is thrown, when document.setTextRenderingOptions is called after PdfWriter.getInstance
      */
     @Test
     void testOrderGetInstanceBeforeSetTextRenderingOptionsWrong() {
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-        IllegalStateException exception =
-                Assertions.assertThrows(IllegalStateException.class, () -> {
-                    try (Document document = new Document()) {
-                        PdfWriter writer = PdfWriter.getInstance(document, baos);
-                        document.setTextRenderingOptions(new TextRenderingOptions());
-                        document.open();
-                        document.add(new Chunk("Test order of calls"));
-                    }
-                });
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            try (Document document = new Document()) {
+                PdfWriter writer = PdfWriter.getInstance(document, baos);
+                document.setTextRenderingOptions(new TextRenderingOptions());
+                document.open();
+                document.add(new Chunk("Test order of calls"));
+            }
+        });
     }
 }
